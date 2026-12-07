@@ -42,6 +42,16 @@ Senha de todos: `Senha@Demo2026!` (só ambiente local).
 Initech e Umbrella são clientes simulados para testar a federação: o IdP é o realm `initech-idp` no mesmo
 Keycloak e o LDAP é o container `ldap-umbrella`. Em produção, ficam no ambiente do cliente.
 
+### Sistemas cadastrados no ambiente local
+
+Cada sistema é um arquivo em `infra/terraform/envs/local/` com um bloco do módulo `system`.
+Para um sistema novo, copie `ecitizen.tf`, troque nome, URL, roles, tenants e usuários e rode
+`docker compose run --rm terraform`. A saída `<sistema>_env` traz as variáveis do `.env` do projeto.
+
+| Sistema | Realm / client | Front-end | Usuários de teste (senha acima) |
+|---|---|---|---|
+| eCitizen | `ecitizen` / `ecitizen-web` (audience `ecitizen-api`) | http://localhost:3002 | `atendente.osasco`, `admin.osasco` (admin), `atendente.barueri`, `plataforma` (plataforma-admin, Osasco e Barueri) |
+
 ### Conferir tudo de uma vez
 
 Com o ambiente no ar:
@@ -74,6 +84,7 @@ docker compose down -v           # para e apaga banco e state (recomeça do zero
 | `infra/terraform/modules/realm-golden/` | Template aplicado a todo sistema novo |
 | `infra/terraform/modules/spa-app/` | Client de uma SPA (PKCE + audience da API) |
 | `infra/terraform/modules/tenant/` | Cliente (tenant): Organization + IdP OIDC/SAML ou LDAP |
+| `infra/terraform/modules/system/` | Sistema completo (realm + client da SPA + tenants e usuários de teste) em um bloco |
 | `infra/terraform/envs/local/` | Ambiente local: realm `demo`, clientes e usuários de teste |
 | `keycloak/providers/` | Extensões Java do Keycloak (mapper LDAP → Organization) |
 | `apps/demo-api/` | API Spring Boot em Ports and Adapters |

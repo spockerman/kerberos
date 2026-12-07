@@ -43,3 +43,9 @@ variable "portal_provisioner_secret" {
   default     = "segredo-local-portal"
   sensitive   = true
 }
+
+variable "ecitizen_web_url" {
+  description = "URL do front-end do eCitizen (porta 3002: a 3001 é do portal)."
+  type        = string
+  default     = "http://localhost:3002"
+}
