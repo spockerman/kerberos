@@ -37,6 +37,7 @@ Componentes:
 | Realm golden | Template de realm em Terraform (tema, senha, brute force, tokens, roles, eventos, SMTP, Organizations) | `infra/terraform/modules/realm-golden/` |
 | Client de SPA | Módulo de client público (PKCE + audience da API + escopo `organization`) | `infra/terraform/modules/spa-app/` |
 | Tenant (cliente) | Organization + login do cliente: IdP OIDC/SAML ou LDAP | `infra/terraform/modules/tenant/` |
+| Sistema (local) | Sistema completo em um bloco: realm golden + client de SPA + tenants e usuários de teste (ex.: `envs/local/ecitizen.tf`) | `infra/terraform/modules/system/` |
 | Clientes simulados | IdP e LDAP falsos para testar a federação localmente | `infra/terraform/envs/local/simulated-customers.tf`, `infra/local/` |
 | Ambientes | Composição dos módulos por ambiente (dev, hml, prd) | `infra/terraform/envs/` |
 | Portal de Provisionamento | `portal/api` (Spring Boot) + `portal/web` (Next.js): cria sistemas e clientes pela Admin API, gera o `.env`, audita | `portal/` |
