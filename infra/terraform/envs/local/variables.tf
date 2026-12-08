@@ -49,3 +49,10 @@ variable "ecitizen_web_url" {
   type        = string
   default     = "http://localhost:3002"
 }
+
+variable "ecitizen_all_zip_secret" {
+  description = "Segredo da conta de serviço ecitizen-svc, que chama o all-zip. SOMENTE ambiente local."
+  type        = string
+  default     = "segredo-local-ecitizen-all-zip"
+  sensitive   = true
+}
