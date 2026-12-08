@@ -24,15 +24,15 @@ resource "keycloak_role" "api" {
   description = each.value
 }
 
-# Conta de serviço de cada sistema consumidor: <sistema>-svc.
+# Conta de serviço de cada sistema consumidor: <sistema>-svc. O segredo é gerado pelo Keycloak
+# (nunca escrito no código) e sai na saída sensível consumer_secrets.
 resource "keycloak_openid_client" "consumer" {
   for_each = var.consumers
 
-  realm_id      = var.realm_id
-  client_id     = "${each.key}-svc"
-  name          = "${each.key} → ${var.display_name} (conta de serviço)"
-  access_type   = "CONFIDENTIAL"
-  client_secret = each.value.secret
+  realm_id    = var.realm_id
+  client_id   = "${each.key}-svc"
+  name        = "${each.key} → ${var.display_name} (conta de serviço)"
+  access_type = "CONFIDENTIAL"
 
   standard_flow_enabled        = false
   implicit_flow_enabled        = false

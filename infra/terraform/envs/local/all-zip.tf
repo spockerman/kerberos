@@ -18,7 +18,7 @@ module "all_zip" {
   }
 
   consumers = {
-    ecitizen = { roles = ["read", "write"], secret = var.ecitizen_all_zip_secret }
+    ecitizen = { roles = ["read", "write"] }
   }
 }
 
@@ -31,11 +31,11 @@ output "all_zip_env" {
 }
 
 output "ecitizen_all_zip_env" {
-  description = "Variáveis para o .env do eCitizen chamar o all-zip. Contém o segredo: SOMENTE ambiente local."
+  description = "Variáveis para o .env do eCitizen chamar o all-zip. Contém o segredo gerado pelo Keycloak."
   sensitive   = true
   value       = <<-EOT
     ALL_ZIP_TOKEN_URL=${module.all_zip.token_url}
     ALL_ZIP_CLIENT_ID=${module.all_zip.consumer_client_ids["ecitizen"]}
-    ALL_ZIP_CLIENT_SECRET=${var.ecitizen_all_zip_secret}
+    ALL_ZIP_CLIENT_SECRET=${module.all_zip.consumer_secrets["ecitizen"]}
   EOT
 }

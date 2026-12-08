@@ -323,7 +323,17 @@ def platform_service_checks():
     """Conta de serviço de um sistema chamando um serviço da plataforma (all-zip), sem usuário."""
     print("Conta de serviço ecitizen-svc → all-zip (client credentials)")
     token_url = f"{KEYCLOAK}/realms/plataforma/protocol/openid-connect/token"
-    secret = os.environ.get("ECITIZEN_ALL_ZIP_SECRET", "segredo-local-ecitizen-all-zip")
+    # O segredo é gerado pelo Keycloak: o teste o lê pela Admin API, como o Terraform o entrega.
+    status, _, body = request(new_opener(), f"{KEYCLOAK}/realms/master/protocol/openid-connect/token",
+                              {"grant_type": "password", "client_id": "admin-cli", "username": KC_ADMIN[0], "password": KC_ADMIN[1]})
+    admin_token = json.loads(body).get("access_token") if status == 200 else None
+    status, clients = api("/admin/realms/plataforma/clients?clientId=ecitizen-svc", admin_token, base=KEYCLOAK)
+    check(status == 200 and len(clients) == 1, f"client ecitizen-svc existe no realm plataforma (HTTP {status})")
+    if status != 200 or len(clients) != 1:
+        return
+    status, body = api(f"/admin/realms/plataforma/clients/{clients[0]['id']}/client-secret", admin_token, base=KEYCLOAK)
+    secret = body.get("value") if status == 200 else None
+    check(bool(secret), f"segredo gerado pelo Keycloak (HTTP {status})")
     form = {"grant_type": "client_credentials", "client_id": "ecitizen-svc", "client_secret": secret}
     status, _, body = request(new_opener(), token_url, form)
     check(status == 200, f"token emitido para ecitizen-svc (HTTP {status})")

@@ -18,7 +18,8 @@ sem depender do realm de cada um.
 - O serviço valida o token como resource server: issuer do realm `plataforma`, audience `<serviço>-api`
   e roles em `resource_access.<serviço>-api.roles`.
 - Tudo pelo módulo Terraform `platform-service` (um bloco por serviço, uma linha por consumidor).
-  O segredo de cada conta é variável sensível, nunca código.
+  O segredo de cada conta é gerado pelo Keycloak e sai só em saída sensível do Terraform,
+  nunca no código.
 
 ## Consequências
 - Um único issuer para todos os serviços, independente do realm do sistema que chama.

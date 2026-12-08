@@ -17,3 +17,9 @@ output "consumer_client_ids" {
   description = "client_id da conta de serviço de cada consumidor."
   value       = { for k, c in keycloak_openid_client.consumer : k => c.client_id }
 }
+
+output "consumer_secrets" {
+  description = "Segredo gerado pelo Keycloak para cada conta de serviço."
+  sensitive   = true
+  value       = { for k, c in keycloak_openid_client.consumer : k => c.client_secret }
+}

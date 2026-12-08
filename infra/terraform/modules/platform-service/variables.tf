@@ -29,15 +29,9 @@ variable "roles" {
 }
 
 variable "consumers" {
-  description = "Sistemas que chamam o serviço (nome => roles e segredo). Gera o client <nome>-svc."
+  description = "Sistemas que chamam o serviço (nome => roles do serviço). Gera o client <nome>-svc."
   type = map(object({
-    roles  = list(string)
-    secret = string
+    roles = list(string)
   }))
   default = {}
-
-  validation {
-    condition     = alltrue([for c in values(var.consumers) : length(c.secret) >= 16])
-    error_message = "O segredo de cada conta de serviço precisa de pelo menos 16 caracteres."
-  }
 }
