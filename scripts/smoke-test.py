@@ -319,6 +319,36 @@ def portal_checks():
     check(status == 200, f"portal-web responde (HTTP {status})")
 
 
+def platform_service_checks():
+    """Conta de serviço de um sistema chamando um serviço da plataforma (all-zip), sem usuário."""
+    print("Conta de serviço ecitizen-svc → all-zip (client credentials)")
+    token_url = f"{KEYCLOAK}/realms/plataforma/protocol/openid-connect/token"
+    # O segredo é gerado pelo Keycloak: o teste o lê pela Admin API, como o Terraform o entrega.
+    status, _, body = request(new_opener(), f"{KEYCLOAK}/realms/master/protocol/openid-connect/token",
+                              {"grant_type": "password", "client_id": "admin-cli", "username": KC_ADMIN[0], "password": KC_ADMIN[1]})
+    admin_token = json.loads(body).get("access_token") if status == 200 else None
+    status, clients = api("/admin/realms/plataforma/clients?clientId=ecitizen-svc", admin_token, base=KEYCLOAK)
+    check(status == 200 and len(clients) == 1, f"client ecitizen-svc existe no realm plataforma (HTTP {status})")
+    if status != 200 or len(clients) != 1:
+        return
+    status, body = api(f"/admin/realms/plataforma/clients/{clients[0]['id']}/client-secret", admin_token, base=KEYCLOAK)
+    secret = body.get("value") if status == 200 else None
+    check(bool(secret), f"segredo gerado pelo Keycloak (HTTP {status})")
+    form = {"grant_type": "client_credentials", "client_id": "ecitizen-svc", "client_secret": secret}
+    status, _, body = request(new_opener(), token_url, form)
+    check(status == 200, f"token emitido para ecitizen-svc (HTTP {status})")
+    if status == 200:
+        claims = decode_jwt(json.loads(body)["access_token"])
+        aud = claims.get("aud")
+        aud = aud if isinstance(aud, list) else [aud]
+        check("all-zip-api" in aud, f"audience inclui all-zip-api (veio {aud})")
+        roles = claims.get("resource_access", {}).get("all-zip-api", {}).get("roles", [])
+        check(sorted(roles) == ["read", "write"], f"roles do all-zip = ['read', 'write'] (veio {roles})")
+    form["client_secret"] = "segredo-errado"
+    status, _, _ = request(new_opener(), token_url, form)
+    check(status == 401, f"segredo errado → 401 (HTTP {status})")
+
+
 def main():
     print("Keycloak")
     status, _, body = request(new_opener(), f"{KEYCLOAK}/realms/{REALM}/.well-known/openid-configuration")
@@ -374,6 +404,8 @@ def main():
     check(status == 401, f"sem token → 401 (HTTP {status})")
 
     portal_checks()
+
+    platform_service_checks()
 
     print("Front-end")
     status, _, _ = request(new_opener(), WEB)
