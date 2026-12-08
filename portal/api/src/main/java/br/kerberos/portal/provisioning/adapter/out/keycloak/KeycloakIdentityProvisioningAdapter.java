@@ -75,19 +75,37 @@ public class KeycloakIdentityProvisioningAdapter implements IdentityProvisioning
         };
     }
 
-    /** Roles padrão de todo usuário novo: offline_access, uma_authorization e usuario — igual ao Terraform. */
+    /**
+     * Roles padrão de todo usuário novo: offline_access, uma_authorization, usuario e, do client account,
+     * view-profile e manage-account (página "Minha conta") — igual ao Terraform.
+     */
     private void ensureDefaultRole(String realm) {
         String defaultRoles = "default-roles-" + realm;
-        Map<String, Object> role = keycloak.get("/realms/{realm}/roles/{role}", realm, GoldenRealmTemplate.DEFAULT_ROLE).orElseThrow();
+        String accountUuid = String.valueOf(findClient(realm, GoldenRealmTemplate.ACCOUNT_CLIENT_ID).orElseThrow().get("id"));
+
+        List<Map<String, Object>> wanted = new ArrayList<>();
+        wanted.add(keycloak.get("/realms/{realm}/roles/{role}", realm, GoldenRealmTemplate.DEFAULT_ROLE).orElseThrow());
+        for (String name : GoldenRealmTemplate.DEFAULT_ACCOUNT_ROLES) {
+            wanted.add(keycloak.get("/realms/{realm}/clients/{id}/roles/{role}", realm, accountUuid, name).orElseThrow());
+        }
         // Adicionar uma composta que já existe não tem efeito: idempotente
-        keycloak.post("/realms/{realm}/roles/{role}/composites", List.of(role), realm, defaultRoles);
+        keycloak.post("/realms/{realm}/roles/{role}/composites", wanted, realm, defaultRoles);
 
         List<Map<String, Object>> extra = keycloak.list("/realms/{realm}/roles/{role}/composites", realm, defaultRoles).stream()
-                .filter(r -> !GoldenRealmTemplate.DEFAULT_ROLES.contains(String.valueOf(r.get("name"))) || Boolean.TRUE.equals(r.get("clientRole")))
+                .filter(r -> !isDefaultRole(r, accountUuid))
                 .toList();
         if (!extra.isEmpty()) {
             keycloak.deleteWithBody("/realms/{realm}/roles/{role}/composites", extra, realm, defaultRoles);
         }
+    }
+
+    private static boolean isDefaultRole(Map<String, Object> role, String accountUuid) {
+        String name = String.valueOf(role.get("name"));
+        if (Boolean.TRUE.equals(role.get("clientRole"))) {
+            return accountUuid.equals(String.valueOf(role.get("containerId")))
+                    && GoldenRealmTemplate.DEFAULT_ACCOUNT_ROLES.contains(name);
+        }
+        return GoldenRealmTemplate.DEFAULT_ROLES.contains(name);
     }
 
     private void ensureSpaClient(SystemSpec system) {
