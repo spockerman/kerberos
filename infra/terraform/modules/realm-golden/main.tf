@@ -96,9 +96,17 @@ resource "keycloak_role" "realm" {
   description = each.value
 }
 
+# account/view-profile e account/manage-account: o usuário usa a página "Minha conta"
+# (<keycloak>/realms/<realm>/account) para trocar a senha e encerrar sessões.
 resource "keycloak_default_roles" "this" {
-  realm_id      = keycloak_realm.this.id
-  default_roles = ["offline_access", "uma_authorization", keycloak_role.realm[var.default_role].name]
+  realm_id = keycloak_realm.this.id
+  default_roles = [
+    "offline_access",
+    "uma_authorization",
+    keycloak_role.realm[var.default_role].name,
+    "account/view-profile",
+    "account/manage-account",
+  ]
 }
 
 # Escopo "organization" criado pelo Keycloak em todo realm. Os clients do template o usam
