@@ -10,6 +10,9 @@ module "ecitizen" {
   smtp_host           = var.smtp_host
   keycloak_public_url = local.keycloak_public_url
 
+  # O eCitizen cria usuários, desativa e força a troca de senha pela Admin API (ADR 0006).
+  user_admin_service = true
+
   extra_roles = {
     "plataforma-admin" = "Administra os tenants do eCitizen"
   }
@@ -32,4 +35,10 @@ module "ecitizen" {
 output "ecitizen_env" {
   description = "Variáveis para o .env do eCitizen."
   value       = module.ecitizen.env
+}
+
+output "ecitizen_user_admin_env" {
+  description = "Variáveis para o .env do eCitizen administrar usuários no Keycloak. Contém o segredo gerado pelo Keycloak."
+  sensitive   = true
+  value       = join("\n", [for k, v in module.ecitizen.user_admin_env : "${k}=${v}"])
 }

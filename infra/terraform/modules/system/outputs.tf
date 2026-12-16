@@ -26,3 +26,14 @@ output "env" {
     CORS_ALLOWED_ORIGINS = var.web_url
   }
 }
+
+output "user_admin_env" {
+  description = "Variáveis para o .env do sistema administrar os usuários do próprio realm. Contém o segredo gerado pelo Keycloak. Vazio sem user_admin_service."
+  sensitive   = true
+  value = var.user_admin_service ? {
+    KEYCLOAK_ADMIN_TOKEN_URL     = module.user_admin[0].token_url
+    KEYCLOAK_ADMIN_API_URL       = module.user_admin[0].admin_api_url
+    KEYCLOAK_ADMIN_CLIENT_ID     = module.user_admin[0].client_id
+    KEYCLOAK_ADMIN_CLIENT_SECRET = module.user_admin[0].client_secret
+  } : {}
+}

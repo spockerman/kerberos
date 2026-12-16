@@ -63,3 +63,9 @@ variable "keycloak_public_url" {
   description = "URL pública do Keycloak, usada para montar as saídas de configuração (.env) do sistema."
   type        = string
 }
+
+variable "user_admin_service" {
+  description = "Cria a conta de serviço <name>-user-admin, que deixa o sistema administrar os usuários do próprio realm pela Admin API (ADR 0006)."
+  type        = bool
+  default     = false
+}

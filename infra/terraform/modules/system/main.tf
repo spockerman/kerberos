@@ -84,3 +84,13 @@ resource "keycloak_organization_memberships" "test" {
   organization_id = each.value.organization_id
   members         = [for username, u in var.test_users : keycloak_user.test[username].username if contains(u.tenants, each.key)]
 }
+
+module "user_admin" {
+  source = "../realm-user-admin"
+  count  = var.user_admin_service ? 1 : 0
+
+  realm_id            = module.realm.realm_id
+  realm_name          = module.realm.realm_name
+  name                = var.name
+  keycloak_public_url = var.keycloak_public_url
+}

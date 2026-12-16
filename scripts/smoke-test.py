@@ -349,6 +349,84 @@ def platform_service_checks():
     check(status == 401, f"segredo errado → 401 (HTTP {status})")
 
 
+def admin_call(method, path, token, body=None):
+    """Chamada à Admin API com qualquer método (api() só faz GET e POST). Devolve (status, corpo)."""
+    headers = {"Authorization": f"Bearer {token}"}
+    data = None
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+        data = json.dumps(body).encode()
+    req = urllib.request.Request(f"{KEYCLOAK}{path}", data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            status, text = resp.status, resp.read().decode()
+    except urllib.error.HTTPError as e:
+        status, text = e.code, e.read().decode(errors="replace")
+    try:
+        return status, json.loads(text)
+    except ValueError:
+        return status, text
+
+
+def user_admin_checks():
+    """Conta de serviço que deixa o eCitizen administrar os usuários do próprio realm (ADR 0006)."""
+    print("Conta de serviço ecitizen-user-admin → usuários do realm ecitizen")
+    token_url = f"{KEYCLOAK}/realms/ecitizen/protocol/openid-connect/token"
+    status, _, body = request(new_opener(), f"{KEYCLOAK}/realms/master/protocol/openid-connect/token",
+                              {"grant_type": "password", "client_id": "admin-cli", "username": KC_ADMIN[0], "password": KC_ADMIN[1]})
+    admin_token = json.loads(body).get("access_token") if status == 200 else None
+    status, clients = api("/admin/realms/ecitizen/clients?clientId=ecitizen-user-admin", admin_token, base=KEYCLOAK)
+    check(status == 200 and len(clients) == 1, f"client ecitizen-user-admin existe no realm ecitizen (HTTP {status})")
+    if status != 200 or len(clients) != 1:
+        return
+    status, body = api(f"/admin/realms/ecitizen/clients/{clients[0]['id']}/client-secret", admin_token, base=KEYCLOAK)
+    secret = body.get("value") if status == 200 else None
+    form = {"grant_type": "client_credentials", "client_id": "ecitizen-user-admin", "client_secret": secret}
+    status, _, body = request(new_opener(), token_url, form)
+    check(status == 200, f"token emitido para ecitizen-user-admin (HTTP {status})")
+    if status != 200:
+        return
+    token = json.loads(body)["access_token"]
+    roles = sorted(decode_jwt(token).get("resource_access", {}).get("realm-management", {}).get("roles", []))
+    check(roles == ["manage-realm", "manage-users"], f"só as roles de realm-management previstas (veio {roles})")
+    realm_api = "/admin/realms/ecitizen"
+    username = "smoke-user-admin"
+    # Resto de uma execução anterior interrompida
+    status, found = admin_call("GET", f"{realm_api}/users?username={username}&exact=true", token)
+    for old in (found if status == 200 else []):
+        admin_call("DELETE", f"{realm_api}/users/{old['id']}", token)
+    status, _ = admin_call("POST", f"{realm_api}/users", token, {
+        "username": username, "email": f"{username}@osasco.test", "firstName": "Smoke", "lastName": "Test",
+        "enabled": True, "requiredActions": ["UPDATE_PASSWORD"]})
+    check(status == 201, f"cria usuário com a ação obrigatória UPDATE_PASSWORD (HTTP {status})")
+    status, found = admin_call("GET", f"{realm_api}/users?username={username}&exact=true", token)
+    check(status == 200 and len(found) == 1, f"consulta o usuário criado (HTTP {status})")
+    if status != 200 or len(found) != 1:
+        return
+    user_id = found[0]["id"]
+    check("UPDATE_PASSWORD" in found[0].get("requiredActions", []), "usuário nasce obrigado a trocar a senha")
+    status, orgs = admin_call("GET", f"{realm_api}/organizations?search=osasco", token)
+    org = next((o for o in orgs if o["alias"] == "osasco"), None) if status == 200 else None
+    check(org is not None, f"enxerga a Organization osasco (HTTP {status})")
+    if org:
+        status, _ = admin_call("POST", f"{realm_api}/organizations/{org['id']}/members", token, user_id)
+        check(status == 201, f"vincula o usuário à Organization osasco (HTTP {status})")
+    status, _ = admin_call("PUT", f"{realm_api}/users/{user_id}/reset-password", token,
+                           {"type": "password", "value": "Temp-Senha-123456", "temporary": True})
+    check(status == 204, f"reinicia a senha como temporária (HTTP {status})")
+    status, _ = admin_call("PUT", f"{realm_api}/users/{user_id}", token, {"enabled": False})
+    check(status == 204, f"desativa o usuário (HTTP {status})")
+    # Escopo: só o próprio realm. Os outros realms e o master ficam fora.
+    status, _ = admin_call("GET", "/admin/realms/demo/users", token)
+    check(status in (401, 403), f"não administra usuários de outro realm (HTTP {status})")
+    status, _ = admin_call("GET", "/admin/realms/master/users", token)
+    check(status in (401, 403), f"não administra usuários do master (HTTP {status})")
+    admin_call("DELETE", f"{realm_api}/users/{user_id}", admin_token)
+    form["client_secret"] = "segredo-errado"
+    status, _, _ = request(new_opener(), token_url, form)
+    check(status == 401, f"segredo errado → 401 (HTTP {status})")
+
+
 def main():
     print("Keycloak")
     status, _, body = request(new_opener(), f"{KEYCLOAK}/realms/{REALM}/.well-known/openid-configuration")
@@ -406,6 +484,7 @@ def main():
     portal_checks()
 
     platform_service_checks()
+    user_admin_checks()
 
     print("Front-end")
     status, _, _ = request(new_opener(), WEB)

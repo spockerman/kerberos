@@ -39,6 +39,7 @@ Componentes:
 | Tenant (cliente) | Organization + login do cliente: IdP OIDC/SAML ou LDAP | `infra/terraform/modules/tenant/` |
 | Sistema (local) | Sistema completo em um bloco: realm golden + client de SPA + tenants e usuários de teste (ex.: `envs/local/ecitizen.tf`) | `infra/terraform/modules/system/` |
 | Serviço da plataforma | API compartilhada chamada por sistemas (ex.: all-zip): client `<serviço>-api` com roles + contas de serviço `<sistema>-svc` no realm `plataforma` (ADR 0005; ex.: `envs/local/all-zip.tf`) | `infra/terraform/modules/platform-service/` |
+| Administração de usuários do realm | Conta de serviço `<sistema>-user-admin` no realm do sistema (`manage-users` + `manage-realm`), para o sistema criar, desativar e reiniciar senha pela Admin API (ADR 0006; ligada por `user_admin_service = true` no módulo `system`) | `infra/terraform/modules/realm-user-admin/` |
 | Clientes simulados | IdP e LDAP falsos para testar a federação localmente | `infra/terraform/envs/local/simulated-customers.tf`, `infra/local/` |
 | Ambientes | Composição dos módulos por ambiente (dev, hml, prd) | `infra/terraform/envs/` |
 | Portal de Provisionamento | `portal/api` (Spring Boot) + `portal/web` (Next.js): cria sistemas e clientes pela Admin API, gera o `.env`, audita | `portal/` |
@@ -167,6 +168,7 @@ de forma leve: regras e chamadas de API fora dos componentes de tela.
 - Realm: `<sistema>` em kebab-case (ex.: `financeiro`, `ead-portal`).
 - Client: `<sistema>-<tipo>` → `-web` (SPA, público + PKCE), `-api` (bearer-only/confidencial), `-mobile`, `-svc` (service account).
 - Serviço da plataforma chamado por sistemas: client `<serviço>-api` e contas `<sistema>-svc` no realm `plataforma` (ADR 0005).
+- Sistema que administra os usuários do próprio realm: conta `<sistema>-user-admin` no realm dele, com `manage-users` e `manage-realm` (ADR 0006). O poder é do realm inteiro: o sistema confere o tenant do usuário alvo, nunca concede role de realm e nunca exclui.
 - Organization: alias estável do cliente em kebab-case; nunca usar dados pessoais no alias. IdP do cliente: `<alias>-idp`.
 
 ### Clientes (tenants)
