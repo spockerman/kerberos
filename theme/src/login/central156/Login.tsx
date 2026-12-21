@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
-import { clsx } from "keycloakify/tools/clsx";
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 import { getKcClsx } from "keycloakify/login/lib/kcClsx";
 import { useScript } from "keycloakify/login/pages/Login.useScript";
 import type { KcContext } from "../KcContext";
 import type { I18n } from "./i18n";
 import { PasswordField } from "./PasswordField";
+import { SocialProviders } from "./SocialProviders";
 
 /** login.ftl: usuário e senha, "Esqueci minha senha" e, se o realm permitir, "Primeiro acesso?". */
 export default function Login(props: PageProps<Extract<KcContext, { pageId: "login.ftl" }>, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
     const { kcClsx } = getKcClsx({ doUseDefaultCss, classes });
-    const { social, realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField, enableWebAuthnConditionalUI, authenticators } =
+    const { realm, url, usernameHidden, login, auth, registrationDisabled, messagesPerField, enableWebAuthnConditionalUI, authenticators } =
         kcContext;
     const { msg, msgStr } = i18n;
 
@@ -31,24 +31,7 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
             classes={classes}
             displayMessage={!hasFieldError}
             headerNode={msg("loginAccountTitle")}
-            socialProvidersNode={
-                realm.password && social?.providers !== undefined && social.providers.length !== 0 ? (
-                    <div id="kc-social-providers" className={kcClsx("kcFormSocialAccountSectionClass")}>
-                        <hr />
-                        <h2>{msg("identity-provider-login-label")}</h2>
-                        <ul className={kcClsx("kcFormSocialAccountListClass", social.providers.length > 3 && "kcFormSocialAccountListGridClass")}>
-                            {social.providers.map(provider => (
-                                <li key={provider.alias}>
-                                    <a id={`social-${provider.alias}`} className={kcClsx("kcFormSocialAccountListButtonClass")} href={provider.loginUrl}>
-                                        {provider.iconClasses && <i className={clsx(kcClsx("kcCommonLogoIdP"), provider.iconClasses)} aria-hidden="true" />}
-                                        <span dangerouslySetInnerHTML={{ __html: kcSanitize(provider.displayName) }} />
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                ) : null
-            }
+            socialProvidersNode={<SocialProviders kcContext={kcContext} i18n={i18n} classes={classes} doUseDefaultCss={doUseDefaultCss} />}
         >
             <div id="kc-form">
                 <div id="kc-form-wrapper">

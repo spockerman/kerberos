@@ -76,7 +76,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                         <h1 id="kc-page-title" className="c156-title">
                             {headerNode}
                         </h1>
-                        {pageId === "login.ftl" && <p className="c156-subtitle">{msg("c156Subtitle")}</p>}
+                        {(pageId === "login.ftl" || pageId === "login-username.ftl") && <p className="c156-subtitle">{msg("c156Subtitle")}</p>}
                         {displayRequiredFields && (
                             <p className="c156-hint">
                                 <span className="required">*</span> {msg("requiredFields")}

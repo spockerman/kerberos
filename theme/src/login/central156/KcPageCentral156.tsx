@@ -5,6 +5,7 @@ import type { KcContext } from "../KcContext";
 import { useI18n } from "./i18n";
 import Template from "./Template";
 import Login from "./Login";
+import LoginUsername from "./LoginUsername";
 import LoginResetPassword from "./LoginResetPassword";
 import LoginUpdatePassword from "./LoginUpdatePassword";
 import "./central156.css";
@@ -12,7 +13,7 @@ import "./central156.css";
 const UserProfileFormFields = lazy(() => import("keycloakify/login/UserProfileFormFields"));
 
 /**
- * Tema do sistema Central 156 (ADR 0007). Páginas próprias: login, recuperação e atualização de senha.
+ * Tema do sistema Central 156 (ADR 0007). Páginas próprias: login (usuário e senha), login-username (1º passo com Organizations), recuperação e atualização de senha.
  * Erro, informação, verificação de e-mail e as demais usam o componente padrão do Keycloakify com o
  * Template e o CSS do 156. doUseDefaultCss=false: o CSS do PatternFly não é carregado.
  */
@@ -26,6 +27,8 @@ export default function KcPageCentral156(props: { kcContext: KcContext }) {
                 switch (kcContext.pageId) {
                     case "login.ftl":
                         return <Login kcContext={kcContext} i18n={i18n} classes={classes} Template={Template} doUseDefaultCss={false} />;
+                    case "login-username.ftl":
+                        return <LoginUsername kcContext={kcContext} i18n={i18n} classes={classes} Template={Template} doUseDefaultCss={false} />;
                     case "login-reset-password.ftl":
                         return <LoginResetPassword kcContext={kcContext} i18n={i18n} classes={classes} Template={Template} doUseDefaultCss={false} />;
                     case "login-update-password.ftl":
