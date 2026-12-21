@@ -5,9 +5,9 @@ import type { TemplateProps } from "keycloakify/login/TemplateProps";
 import { getKcClsx } from "keycloakify/login/lib/kcClsx";
 import { useSetClassName } from "keycloakify/tools/useSetClassName";
 import { useInitialize } from "keycloakify/login/Template.useInitialize";
-import type { I18n } from "./i18n";
-import type { KcContext } from "./KcContext";
-import { brand } from "../brand";
+import type { I18n } from "../i18n";
+import type { KcContext } from "../KcContext";
+import { brand } from "../../brand";
 
 /**
  * Layout de todas as telas de autenticação.

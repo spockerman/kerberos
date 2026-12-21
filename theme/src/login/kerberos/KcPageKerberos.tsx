@@ -1,8 +1,8 @@
 import { Suspense, lazy } from "react";
 import type { ClassKey } from "keycloakify/login";
 import DefaultPage from "keycloakify/login/DefaultPage";
-import type { KcContext } from "./KcContext";
-import { useI18n } from "./i18n";
+import type { KcContext } from "../KcContext";
+import { useI18n } from "../i18n";
 import Template from "./Template";
 import "./styles.css";
 
@@ -13,7 +13,7 @@ const UserProfileFormFields = lazy(() => import("keycloakify/login/UserProfileFo
  * doUseDefaultCss=false: o CSS do PatternFly não é carregado; o visual vem só de styles.css (tokens).
  * Para personalizar uma página específica: `npx keycloakify eject-page` e adicione um case aqui.
  */
-export default function KcPage(props: { kcContext: KcContext }) {
+export default function KcPageKerberos(props: { kcContext: KcContext }) {
     const { kcContext } = props;
     const { i18n } = useI18n({ kcContext });
 

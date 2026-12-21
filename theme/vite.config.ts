@@ -7,7 +7,7 @@ export default defineConfig({
         react(),
         keycloakify({
             // Nome técnico do tema no Keycloak. A identidade visível vem de design-system/brand.
-            themeName: "kerberos",
+            themeName: ["kerberos", "central156"],
             accountThemeImplementation: "none",
             keycloakVersionTargets: {
                 // Um único JAR para o Keycloak 26.x
