@@ -1,0 +1,11 @@
+{
+  "_comment": "Marca do SISTEMA Central 156 (realm ecitizen), usada só pelo tema de login 'central156' (ADR 0007). A marca da plataforma continua em ../../brand.json.",
+  "systemId": "central156",
+  "productName": "Central 156",
+  "shortName": "156",
+  "logo": "logo.svg",
+  "logoInverse": "logo-inverse.svg",
+  "appIcon": "app-icon.svg",
+  "favicon": "app-icon.svg",
+  "platformCredit": "Autenticação pela plataforma Kerberos"
+}

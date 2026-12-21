@@ -1,0 +1,54 @@
+/*
+ * Camada de tokens do sistema Central 156 (tema de login 'central156', ADR 0007).
+ * Vale só para o tema desse sistema; os tokens da plataforma (../tokens.css) continuam a base
+ * (fonte, espaço 4pt, movimento). Aqui ficam as cores e as medidas próprias da identidade do 156,
+ * extraídas do protótipo de login (design-system-study). O CSS do tema só usa var(--c156-*) e os tokens base.
+ * Cores do LOGO (azul, teal, amarelo) ficam em brand/systems/central156/, não aqui.
+ */
+:root {
+  /* ---------- Cor ---------- */
+  --c156-navy: #0f1c3d;             /* fundo (início/fim), título, botão primário, links */
+  --c156-navy-mid: #13234a;         /* fundo (meio do degradê) */
+  --c156-navy-hover: #1a2b57;       /* hover do botão primário */
+  --c156-text: #19333d;             /* texto de campos */
+  --c156-text-muted: #405762;       /* subtítulo, textos de apoio (8:1 sobre branco) */
+  --c156-placeholder: #5b727b;      /* placeholder (5:1 sobre branco) */
+  --c156-line: #b7cbd0;             /* borda de campo, divisor */
+  --c156-surface: #ffffff;          /* cartão e campos */
+  --c156-surface-hover: #f6f9fa;    /* hover de item clicável */
+  --c156-surface-selected: #eef1f8; /* item selecionado */
+  --c156-disabled-bg: #d3e0e5;
+  --c156-disabled-text: #69767c;
+  --c156-error: #991b1b;            /* mensagem de erro (7.8:1 sobre branco) */
+  --c156-success: #166534;
+  --c156-warning: #854d0e;
+  --c156-footer-text: rgb(255 255 255 / 0.72); /* sobre o fundo azul-escuro (≥ 7:1) */
+  --c156-focus-halo: rgb(15 28 61 / 0.25);     /* halo do foco em campos */
+
+  /* ---------- Fundo e cartão ---------- */
+  --c156-gradient: linear-gradient(to bottom right, var(--c156-navy), var(--c156-navy-mid), var(--c156-navy));
+  --c156-shadow-card: 0 20px 60px -15px rgb(0 0 0 / 0.5);
+  --c156-radius-card: 10px;
+  --c156-radius-field: 5px;
+  --c156-card-width: 440px;
+  --c156-card-padding: var(--space-12);
+
+  /* ---------- Tipografia (Outfit; o arquivo local vai até o peso 500) ---------- */
+  --c156-text-title: 500 30px/1.2 var(--font-family);
+  --c156-text-base: 400 16px/1.5 var(--font-family);
+  --c156-text-strong: 500 16px/1.5 var(--font-family);
+  --c156-text-small: 400 14px/1.45 var(--font-family);
+  --c156-text-footer: 400 12px/1.5 var(--font-family);
+
+  /* ---------- Componentes ---------- */
+  --c156-field-height: 56px;
+  --c156-field-padding-x: 20px;
+  --c156-field-action-space: 96px;  /* reserva à direita do campo de senha para o Mostrar/Ocultar */
+  --c156-divider-height: 20px;
+  --c156-entry-distance: 8px;       /* deslocamento vertical da animação de entrada */
+  --c156-entry-duration: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --c156-entry-duration: 0ms; --c156-entry-distance: 0px; }
+}
