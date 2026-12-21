@@ -5,7 +5,8 @@ module "ecitizen" {
   source = "../../modules/system"
 
   name                = "ecitizen"
-  display_name        = "eCitizen"
+  display_name        = "Central 156"
+  login_theme         = "central156" # marca do 156 no login, com o Kerberos discreto no rodapé (ADR 0007)
   web_url             = var.ecitizen_web_url
   smtp_host           = var.smtp_host
   keycloak_public_url = local.keycloak_public_url

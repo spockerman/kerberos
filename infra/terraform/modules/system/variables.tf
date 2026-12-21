@@ -8,6 +8,12 @@ variable "display_name" {
   type        = string
 }
 
+variable "login_theme" {
+  description = "Tema de login do sistema (nome do tema no JAR do Keycloakify). O padrão é o tema da plataforma; um sistema com identidade própria usa o tema dele (ADR 0007)."
+  type        = string
+  default     = "kerberos"
+}
+
 variable "web_url" {
   description = "URL pública do front-end do sistema (ex.: http://localhost:3002)."
   type        = string
