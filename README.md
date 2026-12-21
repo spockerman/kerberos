@@ -79,7 +79,7 @@ docker compose down -v           # para e apaga banco e state (recomeça do zero
 | Pasta | Conteúdo |
 |---|---|
 | `keycloak/` | Imagem do Keycloak 26.8.2 com o tema embutido |
-| `theme/` | Tema das telas de login (Keycloakify + tokens do design system) |
+| `theme/` | Temas das telas de login (Keycloakify + tokens do design system): `kerberos` e `central156` |
 | `design-system/` | Tokens visuais, fonte e identidade (`brand/`) |
 | `infra/terraform/modules/realm-golden/` | Template aplicado a todo sistema novo |
 | `infra/terraform/modules/spa-app/` | Client de uma SPA (PKCE + audience da API) |
@@ -146,4 +146,7 @@ cd theme && npm install && npm run dev
 ```
 
 Abre a tela de login com dados simulados em http://localhost:5173 (outras telas: `?page=login-update-password.ftl`).
+O JAR traz dois temas: `kerberos` (padrão) e `central156` (Central 156, realm `ecitizen`). Escolha na pré-visualização com
+`?theme=central156` (`&erro=1` simula credenciais inválidas). Cada sistema escolhe o tema pela variável `login_theme` do
+módulo `system` (ADR 0007).
 Para ver no Keycloak de verdade: `docker compose up --build keycloak`.
