@@ -124,7 +124,7 @@ def form_action(page):
 
 
 def login(username, organization=None, expect_idp_host=None, realm=REALM, client_id=CLIENT_ID,
-          redirect_uri=REDIRECT_URI, scope="openid profile email organization"):
+          redirect_uri=REDIRECT_URI, scope="openid profile email organization", theme="kerberos"):
     """Login como um navegador faria. Segue redirecionamentos (inclusive para o IdP do cliente).
     Retorna o access token."""
     opener = new_opener()
@@ -142,7 +142,7 @@ def login(username, organization=None, expect_idp_host=None, realm=REALM, client
     url = f"{KEYCLOAK}/realms/{realm}/protocol/openid-connect/auth?" + urllib.parse.urlencode(params)
     status, headers, page = request(opener, url)
     check(status == 200, f"[{username}] página de login abre (HTTP {status})")
-    check("/login/kerberos/" in page, f"[{username}] página usa o tema 'kerberos'")
+    check(f"/login/{theme}/" in page, f"[{username}] página usa o tema '{theme}'")
 
     code = None
     visited_idp = False
@@ -427,6 +427,19 @@ def user_admin_checks():
     check(status == 401, f"segredo errado → 401 (HTTP {status})")
 
 
+def ecitizen_theme_checks():
+    """O realm do eCitizen usa o tema próprio da Central 156; os demais continuam com o 'kerberos' (ADR 0007)."""
+    print("Tema de login do realm ecitizen (Central 156)")
+    params = {"client_id": "ecitizen-web", "redirect_uri": "http://localhost:3002/", "response_type": "code",
+              "scope": "openid", "state": "x", "code_challenge": "A" * 43, "code_challenge_method": "S256"}
+    url = f"{KEYCLOAK}/realms/ecitizen/protocol/openid-connect/auth?" + urllib.parse.urlencode(params)
+    status, _, page = request(new_opener(), url)
+    check(status == 200, f"página de login do ecitizen abre (HTTP {status})")
+    check("/login/central156/" in page, "página usa o tema 'central156'")
+    check("/login/kerberos/" not in page, "página não carrega o tema 'kerberos'")
+    check("Central 156" in page, "nome do sistema (displayName do realm) = Central 156")
+
+
 def main():
     print("Keycloak")
     status, _, body = request(new_opener(), f"{KEYCLOAK}/realms/{REALM}/.well-known/openid-configuration")
@@ -485,6 +498,7 @@ def main():
 
     platform_service_checks()
     user_admin_checks()
+    ecitizen_theme_checks()
 
     print("Front-end")
     status, _, _ = request(new_opener(), WEB)
