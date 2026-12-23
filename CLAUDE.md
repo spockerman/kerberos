@@ -32,8 +32,8 @@ Componentes:
 |---|---|---|
 | Imagem Docker corporativa | Keycloak oficial + tema + providers, já com `kc.sh build` | `keycloak/` |
 | Providers próprios | Extensões Java do Keycloak (ex.: mapper LDAP → Organization) | `keycloak/providers/` |
-| Design system | Tokens visuais (`tokens.css`), fonte Outfit e regras de uso | `design-system/` |
-| Tema (Keycloakify) | Telas de login no layout da empresa (tema `kerberos`) | `theme/` |
+| Design system | Tokens visuais (`tokens.css`), fonte Outfit, regras de uso; marca dos sistemas em `brand/systems/<sistema>/` e tokens do sistema em `systems/<sistema>.css` | `design-system/` |
+| Tema (Keycloakify) | Telas de login: tema `kerberos` (padrão) e um tema por sistema com identidade própria (ex.: `central156`; ADR 0007). Um JAR, vários temas | `theme/` |
 | Realm golden | Template de realm em Terraform (tema, senha, brute force, tokens, roles, eventos, SMTP, Organizations) | `infra/terraform/modules/realm-golden/` |
 | Client de SPA | Módulo de client público (PKCE + audience da API + escopo `organization`) | `infra/terraform/modules/spa-app/` |
 | Tenant (cliente) | Organization + login do cliente: IdP OIDC/SAML ou LDAP | `infra/terraform/modules/tenant/` |
@@ -68,8 +68,9 @@ Componentes:
    plataforma** (template golden, realm `plataforma`, conta do portal, ambientes). **Sistemas e clientes criados pelo
    portal** são geridos pelo portal via Admin API, com catálogo e auditoria no banco dele (ADR 0004).
    Exports JSON do console servem só como referência, nunca como mecanismo de deploy.
-6. **Tema aplicado pelo template**: o realm golden define `login_theme = "kerberos"`, então todo realm nasce
-   com o layout da empresa, sem passo extra. (Não usamos o padrão global do servidor: ele vale para todos os
+6. **Tema aplicado pelo template**: o realm golden define `login_theme = "kerberos"` por padrão, então todo realm nasce
+   com o layout da empresa, sem passo extra. Um sistema com identidade própria escolhe o tema dele pela variável
+   `login_theme` do módulo `system` (ADR 0007; ex.: o 156 usa `central156`). (Não usamos o padrão global do servidor: ele vale para todos os
    tipos de tema — admin, conta — e o nosso só implementa login.)
 7. **Portal usa service account** (`portal-provisioner`) com o mínimo: só `create-realm` no `master` (o Keycloak dá a ela
    a administração de cada realm que ela cria) e o escopo `kc-admin-api`. Nunca o usuário admin do `master`.
@@ -192,7 +193,7 @@ de forma leve: regras e chamadas de API fora dos componentes de tela.
 - Mudou o HTML do design system? Atualize `tokens.css` no mesmo PR.
 - **Nunca usar o nome "Loanza" nem o logo dela** (estudo de caso de terceiros). Nome, logo e favicon vêm só de `design-system/brand/`; trocar a identidade não pode exigir mudança de código.
 - Mudança de layout = nova versão do JAR + nova tag da imagem Docker.
-- **Decidido, a implementar na entrada do 156 (primeiro sistema):** a tela de login mantém a marca Kerberos e mostra também o nome do sistema acessado (`displayName` do realm).
+- **Tema por sistema (ADR 0007, implementado no 156):** o sistema com identidade própria tem tema Keycloakify próprio (`theme/src/login/<tema>/`), marca em `design-system/brand/systems/<sistema>/` e tokens em `design-system/systems/<sistema>.css`; a plataforma Kerberos fica só no rodapé ("Autenticação pela plataforma Kerberos"). Sistema novo com identidade própria = tema novo + nova tag da imagem. Sem tema próprio vale `kerberos`.
 
 ### Portal
 - Campos mínimos: nome do sistema, endereço do front-end, roles extras, multi-tenant (sim/não). Cliente: alias, nome, domínios e forma de login.

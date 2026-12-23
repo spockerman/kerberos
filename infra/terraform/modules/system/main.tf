@@ -7,6 +7,7 @@ module "realm" {
 
   realm_name   = var.name
   display_name = var.display_name
+  login_theme  = var.login_theme
   realm_roles = merge({
     admin   = "Administra o sistema e os usuários da organização"
     gestor  = "Gerencia dados e operações da organização"

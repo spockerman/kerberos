@@ -14,7 +14,7 @@ variable "display_name" {
 }
 
 variable "login_theme" {
-  description = "Tema de login aplicado ao realm (o JAR do Keycloakify registra o tema 'kerberos')."
+  description = "Tema de login aplicado ao realm. O JAR do Keycloakify registra 'kerberos' (padrão da plataforma) e um tema por sistema com identidade própria (ex.: 'central156'; ADR 0007)."
   type        = string
   default     = "kerberos"
 }

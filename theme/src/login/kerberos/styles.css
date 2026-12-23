@@ -3,8 +3,8 @@
  * O CSS padrão do Keycloak (PatternFly) NÃO é carregado; cada chave do Keycloak (ex.: .kcInputClass)
  * é também uma classe CSS e é estilizada aqui.
  */
-@import "../../../design-system/fonts.css";
-@import "../../../design-system/tokens.css";
+@import "../../../../design-system/fonts.css";
+@import "../../../../design-system/tokens.css";
 
 /* ---------- Base ---------- */
 html.kcHtmlClass,

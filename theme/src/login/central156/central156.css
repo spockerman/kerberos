@@ -1,0 +1,460 @@
+/*
+ * Tema de login do Central 156 (ADR 0007). Regra: só tokens — os da plataforma (design-system/tokens.css)
+ * e os do sistema (design-system/systems/central156.css). Nenhum hex solto aqui.
+ * O CSS padrão do Keycloak (PatternFly) NÃO é carregado; cada chave do Keycloak (ex.: .kcInputClass)
+ * também é uma classe CSS.
+ */
+@import "../../../../design-system/fonts.css";
+@import "../../../../design-system/tokens.css";
+@import "../../../../design-system/systems/central156.css";
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+html.kcHtmlClass,
+body.kcBodyClass {
+    margin: 0;
+    min-height: 100%;
+    background: var(--c156-navy);
+    color: var(--c156-text);
+    font: var(--c156-text-base);
+    -webkit-font-smoothing: antialiased;
+}
+a {
+    color: var(--c156-navy);
+    text-underline-offset: 3px;
+}
+a:hover {
+    text-decoration: underline;
+}
+a:focus-visible,
+button:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--c156-navy);
+    outline-offset: 2px;
+}
+
+.c156-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Layout: fundo em tela cheia + cartão centralizado ---------- */
+.c156-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: var(--space-4);
+    background: var(--c156-gradient);
+}
+.c156-main {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--space-12);
+}
+.c156-card {
+    width: 100%;
+    max-width: var(--c156-card-width);
+    padding: var(--c156-card-padding);
+    border-radius: var(--c156-radius-card);
+    background: var(--c156-surface);
+    box-shadow: var(--c156-shadow-card);
+    animation: c156-enter var(--c156-entry-duration) var(--easing) both;
+}
+@keyframes c156-enter {
+    from {
+        opacity: 0;
+        transform: translateY(var(--c156-entry-distance));
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .c156-card {
+        animation: none;
+    }
+    * {
+        transition: none !important;
+    }
+}
+
+.c156-brand {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+}
+
+.c156-header {
+    margin: var(--space-8) 0;
+    text-align: center;
+}
+.c156-title {
+    margin: 0;
+    font: var(--c156-text-title);
+    color: var(--c156-navy);
+}
+.c156-subtitle {
+    margin: var(--space-2) 0 0;
+    color: var(--c156-text-muted);
+}
+.c156-hint {
+    margin: var(--space-2) 0 0;
+    font: var(--c156-text-small);
+    color: var(--c156-text-muted);
+}
+.c156-attempted-user {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    font: var(--c156-text-small);
+    color: var(--c156-text-muted);
+}
+#kc-attempted-username {
+    font-weight: var(--font-weight-medium);
+    color: var(--c156-navy);
+}
+
+/* ---------- Formulário ---------- */
+.c156-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+.c156-field {
+    position: relative;
+    display: block;
+}
+.c156-input,
+.kcInputClass {
+    display: block;
+    width: 100%;
+    height: var(--c156-field-height);
+    padding: 0 var(--c156-field-padding-x);
+    border: 1px solid var(--c156-line);
+    border-radius: var(--c156-radius-field);
+    background: var(--c156-surface);
+    color: var(--c156-text);
+    font: var(--c156-text-base);
+    transition: border-color var(--duration-fast) var(--easing);
+}
+.c156-input::placeholder {
+    color: var(--c156-placeholder);
+    opacity: 1;
+}
+.c156-input:focus,
+.kcInputClass:focus {
+    border-color: var(--c156-navy);
+    outline: 2px solid var(--c156-focus-halo);
+    outline-offset: 0;
+}
+.c156-input[aria-invalid="true"] {
+    border-color: var(--c156-error);
+}
+.c156-input--with-action {
+    padding-right: var(--c156-field-action-space);
+}
+.c156-field__action {
+    position: absolute;
+    top: 50%;
+    right: var(--c156-field-padding-x);
+    transform: translateY(-50%);
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c156-navy);
+    font: var(--c156-text-small);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+}
+.c156-field__action:hover {
+    text-decoration: underline;
+}
+.c156-field__action:focus-visible {
+    outline-offset: -4px;
+}
+
+.c156-error {
+    margin: 0;
+    font: var(--c156-text-small);
+    color: var(--c156-error);
+}
+.c156-instruction {
+    margin: 0 0 var(--space-6);
+    text-align: center;
+    color: var(--c156-text-muted);
+}
+
+/* Caixas de seleção (lembrar de mim, sair das outras sessões) */
+.c156-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--c156-text-muted);
+    font: var(--c156-text-small);
+    cursor: pointer;
+}
+input[type="checkbox"],
+input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--c156-navy);
+}
+
+/* ---------- Botões ---------- */
+.kcButtonClass,
+.c156-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: var(--c156-field-height);
+    margin-top: var(--space-2);
+    padding: 0 var(--space-6);
+    border: 0;
+    border-radius: var(--c156-radius-field);
+    font: var(--c156-text-strong);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--easing);
+}
+.kcButtonPrimaryClass {
+    background: var(--c156-navy);
+    color: var(--c156-surface);
+}
+.kcButtonPrimaryClass:hover {
+    background: var(--c156-navy-hover);
+}
+.kcButtonDefaultClass {
+    border: 1px solid var(--c156-navy);
+    background: transparent;
+    color: var(--c156-navy);
+}
+.kcButtonDefaultClass:hover {
+    background: var(--c156-surface-hover);
+}
+.kcButtonClass:disabled {
+    background: var(--c156-disabled-bg);
+    color: var(--c156-disabled-text);
+    border-color: transparent;
+    cursor: not-allowed;
+}
+.c156-link-button {
+    margin-top: var(--space-4);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--c156-navy);
+    font: var(--c156-text-base);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* Links abaixo do botão: "Esqueci minha senha" | "Primeiro acesso?" */
+.c156-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: 0;
+    padding-top: var(--space-4);
+}
+.c156-links__divider {
+    width: 1px;
+    height: var(--c156-divider-height);
+    background: var(--c156-line);
+}
+
+/* ---------- Mensagens ---------- */
+.c156-alert {
+    margin-bottom: var(--space-4);
+    font: var(--c156-text-small);
+    text-align: center;
+}
+.c156-alert--error {
+    color: var(--c156-error);
+}
+.c156-alert--success {
+    color: var(--c156-success);
+}
+.c156-alert--warning {
+    color: var(--c156-warning);
+}
+.c156-alert--info {
+    color: var(--c156-text-muted);
+}
+.instruction,
+#kc-error-message p,
+#kc-info-message p {
+    margin: 0 0 var(--space-4);
+    text-align: center;
+    color: var(--c156-text-muted);
+}
+#kc-error-message a,
+#kc-info-message a {
+    font-weight: var(--font-weight-medium);
+}
+
+/* ---------- Provedores de identidade / organizações ---------- */
+.kcFormSocialAccountSectionClass {
+    margin-top: var(--space-8);
+}
+.kcFormSocialAccountSectionClass hr {
+    border: 0;
+    border-top: 1px solid var(--c156-line);
+    margin: 0 0 var(--space-4);
+}
+.kcFormSocialAccountSectionClass h2 {
+    margin: 0 0 var(--space-4);
+    font: var(--c156-text-small);
+    color: var(--c156-text-muted);
+    text-align: center;
+}
+.kcFormSocialAccountListClass {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.kcFormSocialAccountListButtonClass {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--c156-field-height);
+    border: 1px solid var(--c156-line);
+    border-radius: var(--c156-radius-field);
+    color: var(--c156-navy);
+    text-decoration: none;
+}
+.kcFormSocialAccountListButtonClass:hover {
+    background: var(--c156-surface-hover);
+    text-decoration: none;
+}
+
+/* ---------- Área de informação e listas de métodos ---------- */
+.c156-info {
+    margin-top: var(--space-6);
+    color: var(--c156-text-muted);
+    text-align: center;
+}
+.kcSelectAuthListClass {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+.kcSelectAuthListItemClass {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--c156-field-padding-x);
+    border: 1px solid var(--c156-line);
+    border-radius: var(--c156-radius-field);
+    background: var(--c156-surface);
+    color: var(--c156-text);
+    text-decoration: none;
+}
+.kcSelectAuthListItemClass:hover {
+    background: var(--c156-surface-hover);
+}
+.kcFormGroupClass {
+    margin-bottom: var(--space-4);
+}
+.kcLabelClass {
+    display: block;
+    margin-bottom: var(--space-1);
+    font: var(--c156-text-small);
+    color: var(--c156-text-muted);
+}
+.kcFormButtonsClass {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+/* Botão de senha padrão do Keycloakify (páginas não substituídas): texto no lugar do ícone */
+.kcInputGroup {
+    position: relative;
+    display: flex;
+}
+.kcFormPasswordVisibilityButtonClass {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    transform: translateY(-50%);
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    border: 0;
+    background: none;
+    color: var(--c156-navy);
+    cursor: pointer;
+}
+
+/* ---------- Rodapé ---------- */
+.c156-footer {
+    padding: 0 0 var(--space-6);
+    text-align: center;
+    font: var(--c156-text-footer);
+    color: var(--c156-footer-text);
+}
+.c156-footer p {
+    margin: 0;
+}
+.c156-locales ul {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+}
+.c156-footer a {
+    display: inline-block;
+    padding: var(--space-1) var(--space-2);
+    color: var(--c156-footer-text);
+}
+.c156-footer a[aria-current="true"] {
+    color: var(--c156-surface);
+    font-weight: var(--font-weight-medium);
+}
+.c156-footer a:focus-visible {
+    outline-color: var(--c156-surface);
+}
+
+@media (max-width: 480px) {
+    .c156-card {
+        padding: var(--space-8) var(--space-6);
+    }
+    .c156-main {
+        padding-block: var(--space-8);
+    }
+}

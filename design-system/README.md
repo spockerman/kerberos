@@ -7,6 +7,8 @@ Fonte visual da plataforma. Origem: `Loanza Design System.html` (raiz do repo), 
 > A identidade da plataforma é **Kerberos** (nome, logo, favicon) e vive apenas em `brand/`.
 
 - `brand/` — nome, logo e favicon do sistema (`brand.json`). **Único lugar com identidade**; o resto do código lê daqui.
+- `brand/systems/<sistema>/` — marca de um SISTEMA com identidade própria (ex.: `central156`), usada só pelo tema de login dele (ADR 0007).
+- `systems/<sistema>.css` — camada de tokens do sistema (cores e medidas próprias) sobre o `tokens.css`; o tema do sistema só usa `var(--...)`.
 - `tokens.css` — variáveis CSS. Única fonte de cores, tipografia, espaço, raio, sombra e movimento.
 - Consumido pelo tema Keycloakify (`theme/`) e pelos front-ends Next.js.
 
